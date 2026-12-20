@@ -1,0 +1,15 @@
+diff --git a/src/plugins/htmlVideoPlayer/plugin.js b/src/plugins/htmlVideoPlayer/plugin.js
+--- a/src/plugins/htmlVideoPlayer/plugin.js
++++ b/src/plugins/htmlVideoPlayer/plugin.js
+@@ -1874,10 +1874,11 @@ export class HtmlVideoPlayer {
+                 videoElement.addEventListener('playing', this.onPlaying);
+                 videoElement.addEventListener('play', this.onPlay);
+                 videoElement.addEventListener('click', this.onClick);
+                 videoElement.addEventListener('dblclick', this.onDblClick);
+                 videoElement.addEventListener('waiting', this.onWaiting);
++                videoElement.addEventListener('canplay', this.onCanPlay);
+                 if (browser.web0s) {
+                     videoElement.addEventListener('loadedmetadata', this.#updateVideoSize);
+                     videoElement.addEventListener('resize', this.#updateVideoSize);
+                     window.addEventListener('resize', this.#updateVideoSize);
+                 }
