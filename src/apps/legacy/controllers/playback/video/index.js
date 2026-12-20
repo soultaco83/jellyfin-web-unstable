@@ -613,18 +613,29 @@ export default function (view) {
 
     let loadingTimeout;
 
-    function onWaiting() {
-        loadingTimeout = setTimeout(() => {
-            loading.show();
-        }, 500);
-    }
-
-    function onCanPlay() {
+    function clearLoadingTimeout() {
         if (loadingTimeout) {
             clearTimeout(loadingTimeout);
             loadingTimeout = null;
         }
+    }
+
+    function onPlaybackProgress() {
+        // Hide the buffering spinner as soon as playback resumes. `canplay` alone is not
+        // enough: hls.js recovers from a seek over a buffer hole by skipping into buffered
+        // data, which resumes playback with a `playing` event but without a new `canplay`.
+        clearLoadingTimeout();
         loading.hide();
+    }
+
+    function onWaiting() {
+        // Clear a pending timer first, so stacked `waiting` events cannot leave an
+        // orphaned timer that shows the spinner after playback has already resumed.
+        clearLoadingTimeout();
+        loadingTimeout = setTimeout(() => {
+            loadingTimeout = null;
+            loading.show();
+        }, 500);
     }
 
     function bindToPlayer(player) {
@@ -649,7 +660,8 @@ export default function (view) {
         Events.on(player, 'beginFetch', onBeginFetch);
         Events.on(player, 'endFetch', onEndFetch);
         Events.on(player, 'waiting', onWaiting);
-        Events.on(player, 'canplay', onCanPlay);
+        Events.on(player, 'canplay', onPlaybackProgress);
+        Events.on(player, 'playing', onPlaybackProgress);
         resetUpNextDialog();
 
         if (player.isFetching) {
@@ -658,10 +670,8 @@ export default function (view) {
     }
 
     function releaseCurrentPlayer() {
-        if (loadingTimeout) {
-            clearTimeout(loadingTimeout);
-            loadingTimeout = null;
-        }
+        clearLoadingTimeout();
+        loading.hide();
 
         destroyStats();
         destroySubtitleSync();
@@ -681,7 +691,8 @@ export default function (view) {
             Events.off(player, 'beginFetch', onBeginFetch);
             Events.off(player, 'endFetch', onEndFetch);
             Events.off(player, 'waiting', onWaiting);
-            Events.off(player, 'canplay', onCanPlay);
+            Events.off(player, 'canplay', onPlaybackProgress);
+            Events.off(player, 'playing', onPlaybackProgress);
             currentPlayer = null;
         }
     }
