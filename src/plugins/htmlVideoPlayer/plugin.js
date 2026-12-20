@@ -1,7 +1,5 @@
 import DOMPurify from 'dompurify';
-import { getSubtitleApi } from '@jellyfin/sdk/lib/utils/api/subtitle-api';
-import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
-import debounce from 'lodash-es/debounce';
+import throttle from 'lodash-es/throttle';
 import Screenfull from 'screenfull';
 
 import { useCustomSubtitles } from 'apps/legacy/features/playback/utils/subtitleStyles';
@@ -700,7 +698,7 @@ export class HtmlVideoPlayer {
         }
     }
 
-    setSubtitleOffset = debounce(this._setSubtitleOffset, 100);
+    setSubtitleOffset = throttle(this._setSubtitleOffset, 100);
 
     /**
      * @private
